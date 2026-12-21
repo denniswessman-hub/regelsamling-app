@@ -72,16 +72,15 @@ function applyTheme(theme,{persist=false}={}){
  document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#101923':'#f8fafc';
  document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content=theme==='dark'?'black-translucent':'default';
  const action=theme==='dark'?'Växla till ljust läge':'Växla till mörkt läge';
- $('#theme-toggle').setAttribute('aria-label',action);$('#theme-toggle').title=action;
- $('#theme-toggle').innerHTML='<i data-icon="'+(theme==='dark'?'sun':'moon')+'"></i>';drawIcons($('#theme-toggle'));
+ for(const id of ['#theme-toggle','#theme-about']){const button=$(id);button.setAttribute('aria-label',action);button.title=action;button.querySelector('i').dataset.icon=theme==='dark'?'sun':'moon';drawIcons(button);}
  if(persist){try{localStorage.setItem('regelsamling.theme.v1',theme);}catch{toast('Visningen ändras för den här sessionen.');}}
 }
 applyTheme(document.documentElement.dataset.theme);
-$('#theme-toggle').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark',{persist:true});
+for(const id of ['#theme-toggle','#theme-about'])$(id).onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark',{persist:true});
 window.addEventListener('storage',event=>{if(event.key==='regelsamling.theme.v1')applyTheme(event.newValue);});
 
 function showInstall(){$('#native-install').classList.toggle('hidden',!installPrompt);$('#install-dialog').showModal();}
-for(const s of ['#install-desktop','#install-top','#offline-status'])$(s).onclick=showInstall;
+for(const s of ['#install-desktop','#install-top','#offline-status','#install-about'])$(s).onclick=showInstall;
 $('#close-install').onclick=()=>$('#install-dialog').close();
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
 $('#native-install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;$('#install-dialog').close();}};

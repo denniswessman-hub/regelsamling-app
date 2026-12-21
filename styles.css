@@ -103,3 +103,17 @@
 [data-theme="dark"] :is(.aspirant-sources a,.aspirant-sources button){color:#a6cdee}
 [data-theme="dark"] .aspirant-answer{border-color:#2d4154}
 @media(max-width:760px){.aspirant-cases{grid-template-columns:minmax(0,1fr)}.mobile-nav button{flex:1;min-width:0;width:auto;padding-inline:3px}}
+
+/* Keep controls below the iOS status area and give each a full touch target. */
+.mobile-action-label{display:none}
+.about-actions{display:flex;flex-wrap:wrap;gap:8px}
+.about-actions>button{min-height:44px}
+@media(max-width:760px){
+ .topbar{position:sticky;top:0;z-index:25;height:auto;flex-wrap:wrap;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));background:#fff}
+ .mobile-brand{min-height:34px}
+ .header-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:0 0 100%}
+ .header-actions .icon-button,.header-actions .refresh-button{display:flex;width:100%;height:auto;min-width:0;min-height:46px;gap:4px;padding:5px 2px;border:1px solid #dce6ee;border-radius:9px;background:#f8fafc;color:#3c5870;font-size:clamp(10px,2.9vw,13px);font-weight:650;touch-action:manipulation}
+ .header-actions :is(.mobile-action-label,.refresh-button span){display:inline}
+ .header-actions i{width:16px;height:16px;pointer-events:none}
+ [data-theme="dark"] .header-actions :is(.icon-button,.refresh-button){border-color:#435d73;background:#182634;color:#c0dff5}
+}
