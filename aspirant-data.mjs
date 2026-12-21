@@ -135,7 +135,7 @@ export const aspirantData = {
       "question": "Vilket lagstöd kan aktualiseras? Vem beslutar om eventuell intagning?",
       "answer": "LPT 47 § första stycket kan bli aktuellt om det finns skälig anledning att anta en allvarlig psykisk störning och personen är farlig för någon annans personliga säkerhet eller för sitt eget liv, eller behöver omedelbar hjälp i övrigt. Beskriv konkreta iakttagelser, inte en egen diagnos. Vid akut fara behöver vårdinsatsen inte vänta på att juridiken är färdigbedömd.",
       "notes": [
-        "Polisens åtgärd enligt första stycket är tillfällig i väntan på vårdpersonal och är inte ett beslut om psykiatrisk tvångsvård. Beslut om intagning regleras i LPT 6 b §."
+        "Polisens åtgärd enligt första stycket är tillfällig i väntan på vårdpersonal och är inte ett beslut om psykiatrisk tvångsvård. Beslut om intagning fattas enligt LPT 6 b § andra stycket av en chefsöverläkare vid en enhet för psykiatrisk vård, inte av den läkare som utfärdade vårdintyget."
       ],
       "references": [
         {
@@ -169,7 +169,7 @@ export const aspirantData = {
       "question": "Vad krävs för LOB? Vad behöver bedömas först och när får personen hållas kvar?",
       "answer": "LOB 1 § första stycket förutsätter så kraftig berusning av alkohol eller annat berusningsmedel att personen inte kan ta hand om sig eller utgör fara för sig själv eller någon annan. En möjlig skada måste tas på allvar; se reglerna om läkarundersökning och tillsyn/vård i 3 och 6 §§.",
       "notes": [
-        "Enligt 4 § får personen hållas kvar först om personen inte bereds vård, inte tas om hand på annat sätt och inte heller kan friges. Förmansprövning enligt 5 §, underrättelse och frigivning enligt 7 §. Frigivning så snart det kan ske utan men och skälen fallit bort; åtta timmar är inte en standardtid. Om både LOB och PL 13 § andra stycket annars skulle vara aktuella gäller LOB enligt 9 §. Ett gripande enligt RB 24 kap. går före LOB."
+        "Enligt 4 § får personen hållas kvar först om personen inte bereds vård, inte tas om hand på annat sätt och inte heller kan friges. Förmansprövning enligt 5 §, underrättelse och frigivning enligt 7 §. Frigivning så snart det kan ske utan men och skälen fallit bort; Senast efter åtta timmar, om det inte uppenbart ligger i personens eget intresse att stanna en kortare tid till (7 § tredje stycket). Om både LOB och PL 13 § andra stycket annars skulle vara aktuella gäller LOB enligt 9 §. Ett gripande enligt RB 24 kap. går före LOB."
       ],
       "references": [
         {
