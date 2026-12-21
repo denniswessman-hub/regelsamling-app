@@ -14,6 +14,10 @@ En mobilanpassad, installerbar webbapp för iPhone, Android och dator.
 - Orange och blå accenter, anpassade för mobil och större skärm.
 - Uppdateringsknapp som hämtar senaste publicerade appversion och laddar om utan att radera bokmärken eller filter.
 
+## Inför aspiranten
+
+Övningsdelen finns i menyn eller via [direktlänken](https://denniswessman-hub.github.io/regelsamling-app/#vy=aspirant). Välj område och pröva fiktiva fall med facit och officiella källor: PL 13, 19 och 20 a §§, LPT 47 §, LOB samt alkohollagen. Fallens lagkällor kontrollerades den 21 december 2026; den befintliga lagtextsamlingen är oförändrad.
+
 ## Innehåll
 
 Appen bygger på **Regelsamling_uppdaterad_2026-11-17.pdf**, 334 sidor, med kontrolldatum **17 november 2026**. Den omfattar 44 författningsurval och 5 polisföreskrifter, med övergångsbestämmelser och tidsmarkeringar från underlaget.

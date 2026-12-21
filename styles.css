@@ -77,3 +77,29 @@
  .mobile-brand{gap:7px}.mobile-brand strong{font-size:15px}.mobile-brand img{width:30px;height:30px}
 }
 @media(max-width:360px){.mobile-brand img{display:none}.topbar{padding:0 11px}.header-actions{gap:0}}
+
+/* Aspirant exercises use the app's existing light and dark cards. */
+.aspirant-shortcut{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 24px;padding:13px 15px;border:1px solid #dfe8ef;border-radius:12px;background:#fff;color:#3b5f7c;text-align:left;width:100%}
+.aspirant-shortcut:hover{border-color:#6c96b8}
+.aspirant-shortcut-copy>span{display:block;color:#607587;margin-top:3px;font-size:12px}
+.aspirant-tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:16px}
+.aspirant-tools label{font-size:13px;font-weight:650}
+.aspirant-tools select{font:inherit;font-weight:500;min-height:44px;margin-left:8px;padding:5px 10px;border:1px solid #b7c8d6;border-radius:8px;color:inherit;background:#fff;max-width:100%}
+#aspirant-count,.aspirant-note{font-size:13px;color:#607587}
+.aspirant-note{margin-top:24px;line-height:1.55}
+.aspirant-cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
+.aspirant-case{min-width:0}
+.aspirant-case h2{margin-top:10px}
+.aspirant-case p{font-size:14px;line-height:1.6}
+.aspirant-question{margin-top:12px}
+.aspirant-answer{border-top:1px solid #dfe8ef;margin-top:16px;padding-top:5px}
+.aspirant-answer summary{display:list-item;min-height:44px;line-height:1.55;padding:10px 0;font-weight:700;cursor:pointer}
+.aspirant-sources{padding-inline-start:18px;margin-bottom:0}
+.aspirant-sources li{margin-top:5px;line-height:1.5}
+.aspirant-sources a,.aspirant-sources button{color:#365f82;font-size:13px}
+.aspirant-sources button{display:inline-block;text-decoration:underline;min-height:44px;text-align:left}
+[data-theme="dark"] :is(.aspirant-shortcut,.aspirant-tools select){background:#182634;border-color:#435d73;color:#dce7ef}
+[data-theme="dark"] :is(.aspirant-shortcut span,#aspirant-count,.aspirant-note){color:#a5bacb}
+[data-theme="dark"] :is(.aspirant-sources a,.aspirant-sources button){color:#a6cdee}
+[data-theme="dark"] .aspirant-answer{border-color:#2d4154}
+@media(max-width:760px){.aspirant-cases{grid-template-columns:minmax(0,1fr)}.mobile-nav button{flex:1;min-width:0;width:auto;padding-inline:3px}}
