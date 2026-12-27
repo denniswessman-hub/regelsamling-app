@@ -1,5 +1,5 @@
 import {initFinalExercise} from './slutovning.mjs';
-import {initAspirantView} from './aspirant.mjs';
+import {initAspirantView} from './aspirant.mjs?v=2026-12-27.2';
 import {buildIndex,search,fold,snippet,highlight,escapeHTML as esc} from './core.mjs';
 const $=s=>document.querySelector(s);
 const icons={
@@ -22,7 +22,10 @@ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
 x:'<path d="m6 6 12 12M6 18 18 6"/>',
 arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
 'arrow-left':'<path d="M20 12H4m6-6-6 6 6 6"/>',
-spark:'<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>',
+cap:'<path d="m2 9 10-5 10 5-10 5-10-5Zm4 2v6q6 4 12 0v-6m4-2v7"/>',
+list:'<path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3"/>',
+external:'<path d="M9 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4M14 3h7v7m0-7L10 14"/>',
+chevron:'<path d="m9 6 6 6-6 6"/>',
 lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
 copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V3H3v13h5"/>',
 refresh:'<path d="M20 6v5h-5M4 18v-5h5"/><path d="M5 8a8 8 0 0 1 13-3l2 3M4 16l2 3a8 8 0 0 0 13-3"/>'
@@ -31,23 +34,49 @@ function drawIcons(scope=document){scope.querySelectorAll('i[data-icon]').forEac
 drawIcons();
 initAspirantView(document.querySelector('#aspirant-view'));
 let data,index=[],lawMap=new Map(),recordMap=new Map(),saved=new Set(),currentTerms=[],rows=[],toastTimer,debounce,installPrompt,lastFocus;
+const compactSearch=matchMedia('(max-width: 590px)');
+function setSearchHint(){
+  $('#query').placeholder=compactSearch.matches ? 'Sök ord eller lagrum' : 'Sök på t.ex. husrannsakan eller RB 24:8';
+}
+setSearchHint();
+compactSearch.addEventListener('change',setSearchHint);
 const finalExercise=initFinalExercise($('#slutovning-view'),drawIcons,syncHash,toast);
 let state={view:'search',query:'',law:'',chapter:'',limit:30,current:null};
 try{const raw=JSON.parse(localStorage.getItem('regelsamling.saved.v1')||'[]');if(Array.isArray(raw))saved=new Set(raw.filter(x=>typeof x==='string'));}catch{}
 function toast(s){$('#toast').textContent=s;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2800);}
 function syncHash(){const p=new URLSearchParams();if(state.view!=='search')p.set('vy',state.view);if(state.view==='slutovning')finalExercise.writeURL(p);if(state.query)p.set('q',state.query);if(state.law)p.set('lag',state.law);if(state.chapter)p.set('kap',state.chapter);if(state.current)p.set('lagrum',state.current);history.replaceState(null,'',location.pathname+location.search+(p.size?'#'+p:''));}
-function navigate(view,{scroll=true}={}){if(!data)return;if(view!=='slutovning')finalExercise.pause();state.view=view;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==view+'-view'));document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);if(b.closest('nav'))b.setAttribute('aria-current',b.dataset.view===view?'page':'false');});$('#breadcrumb').innerHTML='Din regelsamling <span>/</span> '+({search:'Sök & hitta',browse:'Alla författningar',saved:'Sparade lagrum',aspirant:'Inför aspiranten',slutovning:'Slutövningen',about:'Om regelsamlingen'}[view]);if(view==='saved')renderSaved();if(view==='browse')renderLaws();syncHash();if(scroll)window.scrollTo({top:0,behavior:'instant'});}
-function renderChapters(){const l=lawMap.get(state.law);const el=$('#chapter-filter');const chapters=l?.chapters||[];if(!chapters.some(c=>c.id===state.chapter))state.chapter='';el.disabled=!chapters.length;el.innerHTML='<option value="">'+(chapters.length?'Alla kapitel':l?'Inga kapitel i urvalet':'Välj först en författning')+'</option>'+chapters.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>').join('');el.value=state.chapter;}
+function navigate(view,{scroll=true}={}){if(!data)return;if(view!=='slutovning')finalExercise.pause();state.view=view;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==view+'-view'));document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);if(b.closest('nav'))b.setAttribute('aria-current',b.dataset.view===view?'page':'false');});$('#breadcrumb').innerHTML='Regelsamlingen <span>/</span> '+({search:'Sök & hitta',browse:'Alla författningar',saved:'Sparade lagrum',aspirant:'Inför aspiranten',slutovning:'Slutövningen',about:'Om regelsamlingen'}[view]);if(view==='saved')renderSaved();if(view==='browse')renderLaws();syncHash();if(scroll)window.scrollTo({top:0,behavior:'instant'});}
+function renderChapters(){const l=lawMap.get(state.law);const el=$('#chapter-filter');const chapters=l?.chapters||[];if(!chapters.some(c=>c.id===state.chapter))state.chapter='';el.disabled=!chapters.length;el.innerHTML='<option value="">'+(chapters.length?'Alla kapitel':l?'Inga kapitel i urvalet':'Välj kapitel')+'</option>'+chapters.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>').join('');el.value=state.chapter;}
 function chooseLaw(id){state.law=id;state.chapter='';state.query='';state.limit=40;$('#query').value='';$('#law-filter').value=id;renderChapters();navigate('search');runSearch();}
-function lawCard(l,i=0){return '<button class="law-card '+(i%3===1?'orange':'')+'" data-law="'+esc(l.id)+'"><div class="law-symbol">§</div><div><small>'+esc(l.abbr||'SFS '+l.id.replace('-',':'))+'</small><strong>'+esc(l.name)+'</strong><span class="count">'+l.count+' bestämmelser</span></div><i data-icon="arrow"></i></button>';}
-function renderLaws(){const q=fold($('#browse-query').value);const ls=data.laws.filter(l=>fold([l.title,l.name,l.id.replace('-',':'),...l.aliases].join(' ')).includes(q));$('#all-laws').innerHTML=ls.length?ls.map(l=>'<button class="all-law" data-law="'+esc(l.id)+'"><div class="law-symbol">§</div><div><strong>'+esc(l.name)+'</strong><small>'+esc(l.kind==='fap'?l.version:'SFS '+l.id.replace('-',':'))+' · '+l.count+' bestämmelser'+(l.chapters.length?' · '+l.chapters.filter(c=>c.id!=='overgang').length+' kapitel':'')+'</small></div><i data-icon="arrow"></i></button>').join(''):'<div class="empty"><h2>Ingen författning hittades</h2><p>Prova ett kortare namn eller ett SFS-nummer.</p></div>';drawIcons($('#all-laws'));}
+function lawCard(law){
+  return `<button class="law-card" data-law="${esc(law.id)}">
+    <span class="law-symbol">${esc(law.abbr)}</span><i data-icon="arrow"></i>
+    <strong>${esc(law.name)}</strong><span class="count">${law.count} bestämmelser</span>
+  </button>`;
+}
+function renderLaws(){
+  const q=fold($('#browse-query').value);
+  const laws=data.laws.filter(l=>fold([l.title,l.name,l.id.replace('-',':'),...l.aliases].join(' ')).includes(q));
+  $('#all-laws').innerHTML=laws.length ? laws.map(law=>{
+    const chapters=law.chapters.filter(c=>c.id!=='overgang').length;
+    const source=law.kind==='fap' ? law.version : 'SFS '+law.id.replace('-',':');
+    return `<button class="all-law" data-law="${esc(law.id)}">
+      <span class="law-symbol">${esc(law.kind==='fap'?'FAP':law.abbr||'§')}</span>
+      <span><strong>${esc(law.name)}</strong>
+        <small>${esc(source)} · ${law.count} ${law.count===1?'bestämmelse':'bestämmelser'}${chapters?' · '+chapters+' kapitel':''}</small>
+      </span>
+      <i data-icon="chevron"></i>
+    </button>`;
+  }).join('') : '<div class="empty"><h2>Ingen författning hittades</h2><p>Prova ett kortare namn eller ett SFS-nummer.</p></div>';
+  drawIcons($('#all-laws'));
+}
 function resultCard(r,terms=[]){return '<article class="result-card"><button class="result-open" data-record="'+esc(r.id)+'"><span class="record-law">'+esc(r.lawInfo.name)+'</span><h3>'+esc(r.title)+(r.heading?'<span>'+esc(r.heading)+'</span>':'')+'</h3>'+(r.repealed?'<span class="tag gray">Upphävd / omnumrerad</span>':'')+(r.type==='transition'?'<span class="tag gray">Övergångsbestämmelse</span>':'')+(r.timing?'<span class="tag orange">Tidsmarkerad lydelse</span>':'')+'<p>'+highlight(snippet(r,terms),terms)+'</p></button><button class="icon-button save-btn '+(saved.has(r.id)?'saved':'')+'" data-save="'+esc(r.id)+'" aria-label="'+(saved.has(r.id)?'Ta bort sparat lagrum':'Spara lagrummet')+'" aria-pressed="'+saved.has(r.id)+'"><i data-icon="bookmark"></i></button></article>';}
 function runSearch(){if(!data)return;state.query=$('#query').value;state.law=$('#law-filter').value;state.chapter=$('#chapter-filter').value;$('#clear-query').classList.toggle('hidden',!state.query);const active=!!(state.query.trim()||state.law||state.chapter);$('#reset-filters').classList.toggle('hidden',!active);$('#search-home').classList.toggle('hidden',active);$('#search-results').classList.toggle('hidden',!active);if(!active){rows=[];currentTerms=[];syncHash();return;}
 const result=search(index,state.query,{law:state.law,chapter:state.chapter});rows=result.records;currentTerms=result.query.terms;
 const title=state.query.trim()?rows.length+(rows.length===1?' träff':' träffar'):(lawMap.get(state.law)?.name||'Regelsamlingen');
-$('#search-results').innerHTML='<div class="result-summary"><strong>'+esc(title)+'</strong><span>'+rows.length+' lagrum i urvalet</span></div>'+(rows.length?rows.slice(0,state.limit).map(r=>resultCard(r,currentTerms)).join('')+(rows.length>state.limit?'<button class="load-more" id="load-more">Visa fler · '+Math.min(state.limit,rows.length)+' av '+rows.length+'</button>':''):'<div class="empty"><i data-icon="search"></i><h2>Ingen träff den här gången.</h2><p>Prova färre ord, en annan formulering eller ta bort filtren. Sökningen hittar ord som finns i källtexten.</p><button class="text-button" id="clear-all">Rensa sökning och filter →</button></div>');
+$('#search-results').innerHTML='<div class="result-summary"><strong>'+esc(title)+'</strong>'+(state.query.trim()?'':'<span>'+rows.length+' lagrum i urvalet</span>')+'</div>'+(rows.length?rows.slice(0,state.limit).map(r=>resultCard(r,currentTerms)).join('')+(rows.length>state.limit?'<button class="load-more" id="load-more">Visa fler · '+Math.min(state.limit,rows.length)+' av '+rows.length+'</button>':''):'<div class="empty"><i data-icon="search"></i><h2>Ingen träff den här gången.</h2><p>Prova färre ord, en annan formulering eller ta bort filtren. Sökningen hittar ord som finns i källtexten.</p><button class="text-button" id="clear-all">Rensa sökning och filter →</button></div>');
 drawIcons($('#search-results'));syncHash();}
-function renderSaved(){$('#saved-count').textContent=saved.size;const rs=index.filter(r=>saved.has(r.id));$('#saved-results').innerHTML=rs.length?'<div class="result-summary"><strong>'+rs.length+(rs.length===1?' sparat lagrum':' sparade lagrum')+'</strong></div>'+rs.map(r=>resultCard(r)).join(''):'<div class="empty"><i data-icon="bookmark"></i><h2>Dina viktiga lagrum, samlade.</h2><p>Tryck på bokmärket vid ett lagrum så finns det här nästa gång.</p><button class="text-button" data-view="search">Hitta ditt första lagrum →</button></div>';drawIcons($('#saved-results'));}
+function renderSaved(){$('#saved-count').textContent=saved.size;const rs=index.filter(r=>saved.has(r.id));$('#saved-results').innerHTML=rs.length?'<div class="result-summary"><strong>'+rs.length+(rs.length===1?' sparat lagrum':' sparade lagrum')+'</strong></div>'+rs.map(r=>resultCard(r)).join(''):'<div class="empty"><i data-icon="bookmark"></i><h2>Inga sparade lagrum än</h2><p>Tryck på bokmärket vid ett lagrum för att spara det här.</p><button class="text-button" data-view="search">Sök efter lagrum →</button></div>';drawIcons($('#saved-results'));}
 function toggleSave(id){if(saved.has(id))saved.delete(id);else saved.add(id);try{localStorage.setItem('regelsamling.saved.v1',JSON.stringify([...saved]));}catch{toast('Sparat för denna session. Lagring är inte tillgänglig.');}$('#saved-count').textContent=saved.size;document.querySelectorAll('[data-save]').forEach(b=>{const on=saved.has(b.dataset.save);b.classList.toggle('saved',on);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Ta bort sparat lagrum':'Spara lagrummet');});if(state.current)syncReaderSave();if(state.view==='saved')renderSaved();}
 function syncReaderSave(){const on=saved.has(state.current);$('#save-record').classList.toggle('saved',on);$('#save-record').setAttribute('aria-pressed',String(on));$('#save-record').setAttribute('aria-label',on?'Ta bort sparat lagrum':'Spara lagrummet');}
 function openRecord(id,{hash=true}={}){const r=recordMap.get(id);if(!r)return;state.current=id;$('#reader-law').textContent=r.lawInfo.title;$('#reader-title').textContent=r.title;$('#reader-heading').textContent=r.heading||r.chapterTitle||'';$('#reader-tags').innerHTML=(r.amendment?'<span class="tag">Ändrings-SFS '+esc(r.amendment)+'</span>':'')+(r.repealed?'<span class="tag gray">Upphävd / omnumrerad</span>':'')+(r.lawInfo.kind==='fap'?'<span class="tag">'+esc(r.lawInfo.version)+'</span>':'');
@@ -79,7 +108,7 @@ window.addEventListener('hashchange',restoreURL);
 function applyTheme(theme,{persist=false}={}){
  theme=theme==='light'?'light':'dark';
  document.documentElement.dataset.theme=theme;
- document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#101923':'#f8fafc';
+ document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#0e1624':'#f5f7fb';
  document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').content=theme==='dark'?'black-translucent':'default';
  const action=theme==='dark'?'Växla till ljust läge':'Växla till mörkt läge';
  for(const id of ['#theme-toggle','#theme-about']){const button=$(id);button.setAttribute('aria-label',action);button.title=action;button.querySelector('i').dataset.icon=theme==='dark'?'sun':'moon';drawIcons(button);}

@@ -17,9 +17,9 @@ export function initAspirantView(root) {
         <span class="tag">${esc(labels.get(c.topic))}</span>
         <h2 id="case-${esc(c.id)}">${esc(c.title)}</h2>
         <p>${esc(c.scenario)}</p>
-        <p class="aspirant-question"><strong>Din bedömning:</strong> ${esc(c.question)}</p>
+        <p class="aspirant-question"><strong>Din bedömning</strong> ${esc(c.question)}</p>
         <details class="aspirant-answer">
-          <summary>Visa facit</summary>
+          <summary><span class="closed-label">Visa facit</span><span class="open-label">Dölj facit</span></summary>
           <p>${esc(c.answer)}</p>
           ${c.notes.map(note => `<p>${esc(note)}</p>`).join('')}
           <ul class="aspirant-sources" aria-label="Lagrum och källor">

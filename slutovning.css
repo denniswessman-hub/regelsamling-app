@@ -1,31 +1,8 @@
 /* Slutövningen shares the shell, typography and theme switch with the law reader. */
-.sidebar { overflow-y: auto }
-.study-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px }
-.study-shortcuts .aspirant-shortcut { margin: 0 }
-.study-shortcuts [data-view="slutovning"] > i { color: #c97f44 }
-[data-theme="dark"] .study-shortcuts [data-view="slutovning"] > i { color: #efb080 }
-
 #slutovning-view {
-  --panel: #fff;
-  --line: #dce5ed;
-  --muted: #536c82;
-  --blue: #365f82;
-  --tint: #eaf2fa;
-  --warm: #8e501f;
-  --accent: #eda972;
-  --positive: #22725e;
   --spacing: clamp(18px, 2.3vw, 32px);
-  --offset: 18px;
+  --offset: var(--scroll-gap);
   overflow-wrap: anywhere;
-}
-[data-theme="dark"] #slutovning-view {
-  --panel: #182634;
-  --line: #304558;
-  --muted: #adc1d2;
-  --blue: #b2d6f3;
-  --tint: #22394d;
-  --warm: #f0b788;
-  --positive: #8dd6be;
 }
 #slutovning-view [hidden] { display: none }
 #slutovning-view :where(button, summary, select) { cursor: pointer; touch-action: manipulation }
@@ -34,11 +11,9 @@
 }
 #slutovning-view :where(button, summary) { font-weight: 630 }
 #slutovning-view i { width: 18px; height: 18px }
-#slutovning-view .eyebrow { color: var(--warm); font-size: 10px; letter-spacing: 1.5px }
-.so-heading { position: relative; margin-bottom: 24px }
-.so-heading h1 { margin: 8px 0 2px }
-#slutovning-view .so-heading p { font-size: 15px; color: var(--muted) }
-.so-watch { position: absolute; right: 12px; top: -8px; width: 100px; color: #7d9fbd; transform: rotate(12deg) }
+.so-heading { padding-bottom: 18px }
+.so-case-head .eyebrow::before { display: none }
+.so-case-head .eyebrow { font-size: 11px; letter-spacing: .1em }
 .so-tabs { display: flex; gap: clamp(20px, 3.4vw, 44px); border-bottom: 1px solid var(--line); margin-bottom: 22px }
 .so-tabs button {
   display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -48,7 +23,7 @@
 .so-tabs button[aria-pressed="true"] { border-color: var(--accent); color: inherit }
 .so-tabs button[aria-pressed="true"] i { color: var(--warm) }
 .so-tabs button:hover, .so-step button:hover, .so-help summary:hover, .so-write summary:hover { color: var(--warm) }
-.so-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; min-width: 0 }
+.so-panel { min-width: 0 }
 #so-cases {
   display: grid; grid-template-columns: minmax(0,1fr) clamp(254px, 30%, 325px);
   gap: 13px 22px; align-items: start; grid-template-rows: auto 1fr;
@@ -63,9 +38,9 @@
 }
 .so-case-head button { font-size: 12px; color: var(--muted); font-weight: 530 }
 .so-case-head button:hover, .so-manage button:hover { color: var(--warm) }
-#so-title { font-size: clamp(22px, 2.1vw, 28px); letter-spacing: -.6px; line-height: 1.25; margin: 10px 0 13px }
+#so-title { font-size: clamp(23px, 2.3vw, 30px); letter-spacing: -.035em; line-height: 1.25; margin: 10px 0 13px }
 #so-title:focus, #so-answer h3:focus, #so-sources section:focus { outline: none }
-.so-scenario { font-size: 16px; margin: 0; line-height: 1.72 }
+.so-scenario { font-size: 17px; margin: 0; line-height: 1.72 }
 .so-question {
   border-radius: 0 10px 10px 0; border-left: 3px solid #83a9ca;
   margin: 21px 0 4px; padding: 14px 17px; color: var(--blue); background: var(--tint);
@@ -77,7 +52,7 @@
   width: 100%; padding: 12px; font: inherit; font-size: 16px; background: transparent;
   border: 1px solid var(--line); border-radius: 9px; color: inherit; resize: vertical;
 }
-.so-write textarea:focus { outline: 2px solid #eb924e }
+.so-write textarea:focus { outline: 2px solid var(--focus) }
 .so-write small { font-size: 12px }
 .so-controls { padding: 12px 0 21px; flex-wrap: wrap }
 .so-timer { display: flex; align-items: center; gap: 4px }
@@ -90,8 +65,8 @@
 #so-reset { width: 39px }
 #so-reset:disabled { cursor: default }
 #so-start:hover, #so-reset:enabled:hover, .so-rate button:hover { background: var(--tint) }
-#so-reveal { font-weight: 700; background: var(--accent); color: #392618; padding-inline: 20px; min-height: 46px }
-#so-reveal:hover { background: #f4bc8e }
+#so-reveal { font-weight: 700; background: var(--accent); color: var(--primary-text); padding-inline: 20px; min-height: 46px }
+#so-reveal:hover { background: var(--accent-hover) }
 #so-reveal[aria-expanded="true"] i, .so-topic[open] summary i { transform: rotate(180deg) }
 #so-time-message { color: var(--warm); margin: 0 0 16px; font-size: 14px; font-weight: 600 }
 #so-time-message:empty { margin: 0 }
@@ -110,10 +85,10 @@
 .so-track .again { background: var(--accent) }
 .so-options { display: grid; gap: 2px }
 .so-options button {
-  display: flex; align-items: center; gap: 10px; text-align: left; min-height: 42px; font-size: 13px;
-  border-radius: 8px; padding: 7px 9px; font-weight: 540; line-height: 1.35;
+  display: flex; align-items: center; gap: 10px; text-align: left; min-height: 44px; font-size: 14px;
+  border-radius: 8px; padding: 7px 10px; font-weight: 540; line-height: 1.35;
 }
-.so-options button span { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums }
+.so-options button span { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums }
 .so-options button i { margin-left: auto; color: var(--warm) }
 .so-options button [data-icon="check"] { color: var(--positive) }
 .so-options button[aria-current="true"], .so-options button:hover { background: var(--tint); color: var(--blue) }
@@ -124,7 +99,8 @@
 .so-manage button { font-size: 12px }
 #so-clear { margin-left: auto; color: var(--muted) }
 
-#so-answer, .so-reading { font-size: 15px; line-height: 1.7 }
+#so-answer, .so-reading { font-size: 16px; line-height: 1.7 }
+#so-answer > p { margin-block: 16px }
 #so-answer { padding: 18px 0 24px; border-top: 1px solid var(--line) }
 #so-answer h3, .so-reading h2 { font-size: 20px; line-height: 1.3; margin: 0 0 12px }
 #so-answer h3 { scroll-margin-top: calc(var(--offset) + 145px) }
@@ -175,7 +151,7 @@
 #so-sources a { grid-template-columns: minmax(140px, 26%) 1fr auto; text-decoration: none; font-size: 14px }
 #so-sources a:hover { background: var(--tint) }
 #so-sources a span:last-child { color: var(--blue) }
-.so-note { color: var(--muted); border-top: 1px solid var(--line); font-size: 12px; margin-top: 26px; padding-top: 14px; line-height: 1.65 }
+.so-note { color: var(--muted); border-top: 1px solid var(--line); font-size: 13px; margin-top: 26px; padding-top: 14px; line-height: 1.65 }
 .so-note p { max-width: 105ch; margin: 0 0 4px }
 
 @media (max-width: 1040px) {
@@ -196,23 +172,16 @@
   }
 }
 @media (max-width: 760px) {
-  .mobile-nav { padding-inline: 5px }
-  .mobile-nav button { font-size: clamp(9px, 2.6vw, 11px); padding-inline: 1px }
-  .mobile-nav button[data-view="slutovning"] { flex-grow: 1.25 }
-  #slutovning-view { --offset: calc(121px + env(safe-area-inset-top, 0px)) }
-  #slutovning-view .eyebrow { font-size: 9px; letter-spacing: 1.2px }
-  .so-heading { margin-bottom: 12px }
-  .so-heading h1 { margin-top: 5px }
-  #slutovning-view .so-heading p { font-size: 13px }
-  .so-watch { width: 75px; right: 3px; top: 0 }
+  .so-heading { padding-bottom: 12px }
+  .so-case-head .eyebrow { font-size: 10px }
   .so-tabs { justify-content: space-between; gap: 8px; margin-bottom: 14px }
   .so-tabs button { font-size: 13px; gap: 6px; padding-inline: 0 }
   .so-exercise { padding-block: 8px }
   .so-case-head { gap: 5px }
   .so-case-head button, .so-step button { font-size: 12px; gap: 5px }
   #so-title { margin: 6px 0 10px }
-  .so-scenario { font-size: 15px; line-height: 1.6 }
-  .so-question { padding: 12px; margin-top: 14px; font-size: 14px }
+  .so-scenario { font-size: 16px; line-height: 1.6 }
+  .so-question { padding: 12px; margin-top: 14px; font-size: 15px }
   .so-controls { padding: 6px 0 16px; gap: 10px 5px }
   #so-start { min-width: 0; padding-inline: 9px; gap: 4px }
   .so-dial { width: 52px; margin-right: 4px; font-size: 14px }
@@ -225,8 +194,8 @@
   #so-sources a span:last-child { position: absolute; right: 4px; top: 12px }
 }
 @media (max-width: 590px) {
-  .study-shortcuts { grid-template-columns: 1fr; gap: 9px }
-  .so-list { display: flex; flex-wrap: wrap; padding: 0; background: none; border: 0; gap: 6px 12px }
+
+  .so-list { display: flex; flex-wrap: wrap; padding: 0; background: none; border: 0; box-shadow: none; gap: 6px 12px }
   .so-tally h2 { display: none }
   .so-track { flex: 1; margin: 0; gap: 3px }
   .so-manage { width: 100%; margin-top: -6px }
@@ -239,10 +208,10 @@
   .so-step button { font-size: 11px; gap: 4px }
   #slutovning-view .so-step i { width: 15px }
   .so-step { gap: 4px }
-  .so-watch { width: 62px }
+
 }
 @media (max-width: 355px) {
   #slutovning-view .so-tabs i, #slutovning-view #so-shuffle i { display: none }
-  .so-watch { width: 52px; top: 7px }
+
   #so-reveal { flex-basis: 100% }
 }
