@@ -1,7 +1,16 @@
+import {initFinalExercise} from './slutovning.mjs';
 import {initAspirantView} from './aspirant.mjs';
 import {buildIndex,search,fold,snippet,highlight,escapeHTML as esc} from './core.mjs';
 const $=s=>document.querySelector(s);
 const icons={
+flag:'<path d="M5 21V4m0 0c5-5 9 4 15 0v11c-6 4-10-5-15 0"/>',
+link:'<path d="m9 15 6-6m-5-3 2-2a5.66 5.66 0 0 1 8 8l-3 3m-3 3-2 2a5.66 5.66 0 0 1-8-8l3-3"/>',
+swap:'<path d="M3 7h17l-4-4M21 17H4l4 4"/>',
+shuffle:'<path d="M3 5h2c6 0 8 14 14 14h2l-3-3m3 3-3 3M3 19h2c2 0 3-1 5-4m4-6c2-3 3-4 5-4h2l-3-3m3 3-3 3"/>',
+down:'<path d="m6 9 6 6 6-6"/>',
+play:'<path d="M6 4v16l13-8z"/>',
+pause:'<path d="M8 5v14m8-14v14" stroke-width="3"/>',
+check:'<path d="m4 12 5 5L20 6"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
 moon:'<path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/>',
 search:'<circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 4.5 4.5"/>',
@@ -22,11 +31,12 @@ function drawIcons(scope=document){scope.querySelectorAll('i[data-icon]').forEac
 drawIcons();
 initAspirantView(document.querySelector('#aspirant-view'));
 let data,index=[],lawMap=new Map(),recordMap=new Map(),saved=new Set(),currentTerms=[],rows=[],toastTimer,debounce,installPrompt,lastFocus;
+const finalExercise=initFinalExercise($('#slutovning-view'),drawIcons,syncHash,toast);
 let state={view:'search',query:'',law:'',chapter:'',limit:30,current:null};
 try{const raw=JSON.parse(localStorage.getItem('regelsamling.saved.v1')||'[]');if(Array.isArray(raw))saved=new Set(raw.filter(x=>typeof x==='string'));}catch{}
 function toast(s){$('#toast').textContent=s;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2800);}
-function syncHash(){const p=new URLSearchParams();if(state.view!=='search')p.set('vy',state.view);if(state.query)p.set('q',state.query);if(state.law)p.set('lag',state.law);if(state.chapter)p.set('kap',state.chapter);if(state.current)p.set('lagrum',state.current);history.replaceState(null,'',location.pathname+location.search+(p.size?'#'+p:''));}
-function navigate(view,{scroll=true}={}){if(!data)return;state.view=view;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==view+'-view'));document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);if(b.closest('nav'))b.setAttribute('aria-current',b.dataset.view===view?'page':'false');});$('#breadcrumb').innerHTML='Din regelsamling <span>/</span> '+({search:'Sök & hitta',browse:'Alla författningar',saved:'Sparade lagrum',aspirant:'Inför aspiranten',about:'Om regelsamlingen'}[view]);if(view==='saved')renderSaved();if(view==='browse')renderLaws();syncHash();if(scroll)window.scrollTo({top:0,behavior:'instant'});}
+function syncHash(){const p=new URLSearchParams();if(state.view!=='search')p.set('vy',state.view);if(state.view==='slutovning')finalExercise.writeURL(p);if(state.query)p.set('q',state.query);if(state.law)p.set('lag',state.law);if(state.chapter)p.set('kap',state.chapter);if(state.current)p.set('lagrum',state.current);history.replaceState(null,'',location.pathname+location.search+(p.size?'#'+p:''));}
+function navigate(view,{scroll=true}={}){if(!data)return;if(view!=='slutovning')finalExercise.pause();state.view=view;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==view+'-view'));document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);if(b.closest('nav'))b.setAttribute('aria-current',b.dataset.view===view?'page':'false');});$('#breadcrumb').innerHTML='Din regelsamling <span>/</span> '+({search:'Sök & hitta',browse:'Alla författningar',saved:'Sparade lagrum',aspirant:'Inför aspiranten',slutovning:'Slutövningen',about:'Om regelsamlingen'}[view]);if(view==='saved')renderSaved();if(view==='browse')renderLaws();syncHash();if(scroll)window.scrollTo({top:0,behavior:'instant'});}
 function renderChapters(){const l=lawMap.get(state.law);const el=$('#chapter-filter');const chapters=l?.chapters||[];if(!chapters.some(c=>c.id===state.chapter))state.chapter='';el.disabled=!chapters.length;el.innerHTML='<option value="">'+(chapters.length?'Alla kapitel':l?'Inga kapitel i urvalet':'Välj först en författning')+'</option>'+chapters.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>').join('');el.value=state.chapter;}
 function chooseLaw(id){state.law=id;state.chapter='';state.query='';state.limit=40;$('#query').value='';$('#law-filter').value=id;renderChapters();navigate('search');runSearch();}
 function lawCard(l,i=0){return '<button class="law-card '+(i%3===1?'orange':'')+'" data-law="'+esc(l.id)+'"><div class="law-symbol">§</div><div><small>'+esc(l.abbr||'SFS '+l.id.replace('-',':'))+'</small><strong>'+esc(l.name)+'</strong><span class="count">'+l.count+' bestämmelser</span></div><i data-icon="arrow"></i></button>';}
@@ -48,7 +58,7 @@ if(r.afterTable)body+='<p>'+esc(r.afterTable)+'</p>';
 if(r.advice?.length)body+='<div class="advice">'+r.advice.map(p=>'<p>'+highlight(p,currentTerms)+'</p>').join('')+'</div>';
 $('#reader-body').innerHTML=body;$('#source-link').href=r.lawInfo.source;const siblings=index.filter(x=>x.law===r.law);const position=siblings.findIndex(x=>x.id===id);$('#previous-record').disabled=position===0;$('#next-record').disabled=position===siblings.length-1;syncReaderSave();if(!$('#reader').open){lastFocus=document.activeElement;$('#reader').showModal();document.body.classList.add('reading');}$('#reader-scroll').scrollTop=0;if(hash)syncHash();}
 function closeReader(){if($('#reader').open)$('#reader').close();state.current=null;document.body.classList.remove('reading');syncHash();if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});}
-function restoreURL(){if(!data)return;const p=new URLSearchParams(location.hash.slice(1));const view=p.get('vy')||'search';state.view=['search','browse','saved','aspirant','about'].includes(view)?view:'search';state.query=p.get('q')||'';state.law=lawMap.has(p.get('lag'))?p.get('lag'):'';state.chapter=p.get('kap')||'';$('#query').value=state.query;$('#law-filter').value=state.law;renderChapters();const id=p.get('lagrum');const validRecord=recordMap.has(id);if($('#reader').open&&!validRecord)closeReader();navigate(state.view,{scroll:false});runSearch();if(validRecord)openRecord(id);}
+function restoreURL(){if(!data)return;const p=new URLSearchParams(location.hash.slice(1));const view=p.get('vy')||'search';state.view=['search','browse','saved','aspirant','slutovning','about'].includes(view)?view:'search';if(state.view==='slutovning')finalExercise.restore(p);state.query=p.get('q')||'';state.law=lawMap.has(p.get('lag'))?p.get('lag'):'';state.chapter=p.get('kap')||'';$('#query').value=state.query;$('#law-filter').value=state.law;renderChapters();const id=p.get('lagrum');const validRecord=recordMap.has(id);if($('#reader').open&&!validRecord)closeReader();navigate(state.view,{scroll:false});runSearch();if(validRecord)openRecord(id);}
 document.addEventListener('click',e=>{const b=e.target.closest('button,a.brand,a.mobile-brand');if(!b)return;if(b.matches('a.brand,a.mobile-brand')){e.preventDefault();state.query='';state.law='';state.chapter='';$('#query').value='';$('#law-filter').value='';renderChapters();navigate('search');runSearch();}else if(b.dataset.view)navigate(b.dataset.view);else if(b.dataset.law)chooseLaw(b.dataset.law);else if(b.dataset.query){$('#query').value=b.dataset.query;$('#law-filter').value='';state.chapter='';state.law='';renderChapters();state.limit=30;runSearch();}else if(b.dataset.record)openRecord(b.dataset.record);else if(b.dataset.save)toggleSave(b.dataset.save);else if(b.id==='load-more'){state.limit+=40;runSearch();}else if(['clear-all','reset-filters'].includes(b.id)){chooseLaw('');$('#query').focus();}});
 $('#search-form').addEventListener('submit',e=>{e.preventDefault();clearTimeout(debounce);state.limit=30;runSearch();});
 $('#query').addEventListener('input',()=>{clearTimeout(debounce);state.limit=30;debounce=setTimeout(runSearch,130);});

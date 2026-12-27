@@ -14,6 +14,16 @@ En mobilanpassad, installerbar webbapp för iPhone, Android och dator.
 - Orange och blå accenter, anpassade för mobil och större skärm.
 - Uppdateringsknapp som hämtar senaste publicerade appversion och laddar om utan att radera bokmärken eller filter.
 
+## Slutövningen · vecka 2
+
+[Öppna Slutövningen](https://denniswessman-hub.github.io/regelsamling-app/#vy=slutovning) för att träna ingripandejuridik i yttre tjänst. Utgå från en ny händelse den **12 januari 2027**. Studiematerialets kontrolldatum är 27 december 2026. Lagtextsamlingen har kvar sitt eget kontrolldatum.
+
+- Träna i par med automatisk växling av roller eller skriv ett eget svar. Minutklockan är frivillig.
+- Välj bland 12 fiktiva fall. Jämför med svarsförslaget och en alternativ tolkning, markera fall att repetera och följ dina framsteg.
+- [Sök i 17 teoriavsnitt](https://denniswessman-hub.github.io/regelsamling-app/#vy=slutovning&del=teori) eller [öppna källorna](https://denniswessman-hub.github.io/regelsamling-app/#vy=slutovning&del=kallor). Sidnumren följer studieunderlaget. Källänkarna kräver internet.
+
+Markeringar sparas lokalt i webbläsaren. Fritextsvar skickas ingenstans och försvinner vid byte av fall eller omladdning.
+
 ## Inför aspiranten
 
 Övningsdelen finns i menyn eller via [direktlänken](https://denniswessman-hub.github.io/regelsamling-app/#vy=aspirant). Välj område och pröva fiktiva fall med facit och officiella källor: PL 13, 19 och 20 a §§, LPT 47 §, LOB samt alkohollagen. Fallens lagkällor kontrollerades den 21 december 2026; den befintliga lagtextsamlingen är oförändrad.
@@ -48,6 +58,7 @@ GitHub Pages publicerar rotmappen från grenen `main`. `.nojekyll` markerar stat
 
 - `assets/regelsamling.json`: strukturerad källtext.
 - `core.mjs`: sökning och textmarkering.
+- `slutovning.mjs`, `slutovning-data.mjs` och `slutovning.css` innehåller träningsvyn och dess underlag.
 - `app.mjs`: gränssnitt, filter, läsvy och lokala bokmärken.
 - `scripts/import-source.mjs`: konvertering från det kontrollerade PDF-underlagets strukturerade källfiler.
 - `sw.js`: offlinecache. Ändra cacheversionen vid publicerade innehållsuppdateringar.
